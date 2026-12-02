@@ -18,12 +18,14 @@ build:
 test:
   stage: test
   script:
-    - docker compose up -d --build
-    - sleep 15
+    - echo "DB_PATH=/data/books.db" > .env
+    - docker compose up -d --build --wait --wait-timeout 120
     - docker compose ps
-    - docker compose logs --tail=30
-    # Agregar comando de pruebas
+    - apk add --no-cache curl
+    - curl -fsS http://docker:8080/ > /dev/null
+    - curl -fsS http://docker:8080/api/health
   after_script:
+    - docker compose logs --tail=50
     - docker compose down -v
 
 publish:
