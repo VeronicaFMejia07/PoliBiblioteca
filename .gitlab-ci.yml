@@ -12,7 +12,8 @@ default:
 build:
   stage: build
   script:
-    - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker build -t $IMAGE/backend:$CI_COMMIT_SHORT_SHA ./backend/api
+    - docker build -t $IMAGE/frontend:$CI_COMMIT_SHORT_SHA ./frontend
 
 test:
   stage: test
@@ -20,9 +21,10 @@ test:
     - docker compose up -d --build
     - sleep 15
     - docker compose ps
-    # aquí va tu comando de pruebas
+    - docker compose logs --tail=30
+    # Agregar comando de pruebas
   after_script:
-    - docker compose down
+    - docker compose down -v
 
 publish:
   stage: publish
@@ -31,5 +33,8 @@ publish:
     - if: $CI_COMMIT_TAG
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker build -t $IMAGE:latest -t $IMAGE:${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA} .
-    - docker push --all-tags $IMAGE
+    - TAG=${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
+    - docker build -t $IMAGE/backend:latest -t $IMAGE/backend:$TAG ./backend/api
+    - docker build -t $IMAGE/frontend:latest -t $IMAGE/frontend:$TAG ./frontend
+    - docker push --all-tags $IMAGE/backend
+    - docker push --all-tags $IMAGE/frontend
