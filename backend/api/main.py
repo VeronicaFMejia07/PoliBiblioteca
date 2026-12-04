@@ -8,7 +8,7 @@ from sqlalchemy.orm import (
     DeclarativeBase, Mapped, Session, mapped_column, sessionmaker,
 )
 
-DB_PATH = os.getenv("DB_PATH", "./books.db")
+# DB_PATH = os.getenv("DB_PATH", "./books.db")
 os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 
 engine = create_engine(
