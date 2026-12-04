@@ -34,9 +34,18 @@ publish:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - TAG=${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
     - docker build -t $IMAGE/backend:latest -t $IMAGE/backend:$TAG ./backend/api
     - docker build -t $IMAGE/frontend:latest -t $IMAGE/frontend:$TAG ./frontend
+    # GitLab Container Registry
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - docker push --all-tags $IMAGE/backend
     - docker push --all-tags $IMAGE/frontend
+    # Docker Hub
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+    - docker tag $IMAGE/backend:latest $DOCKERHUB_USER/poli-biblioteca-api:latest
+    - docker tag $IMAGE/backend:latest $DOCKERHUB_USER/poli-biblioteca-api:$TAG
+    - docker tag $IMAGE/frontend:latest $DOCKERHUB_USER/poli-biblioteca-frontend:latest
+    - docker tag $IMAGE/frontend:latest $DOCKERHUB_USER/poli-biblioteca-frontend:$TAG
+    - docker push --all-tags $DOCKERHUB_USER/poli-biblioteca-api
+    - docker push --all-tags $DOCKERHUB_USER/poli-biblioteca-frontend
